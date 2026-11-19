@@ -1,4 +1,5 @@
 import raw from "@/data/content.json";
+import { productLines, type ProductLine } from "@/data/product-lines";
 
 /* ------------------------------------------------------------------ */
 /* Tipos                                                               */
@@ -246,61 +247,6 @@ export function productsByMethodology(method: string): Product[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Aplicações (derivadas das listas technical_data.applications)        */
-/* ------------------------------------------------------------------ */
-
-export type Application = {
-  slug: string;
-  name: string;
-  pages: PageContent[];
-  products: Product[];
-  methodologies: string[];
-  area: "diagnostico" | "life-sciences";
-};
-
-export function slugify(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
-function buildApplications(): Application[] {
-  const map = new Map<string, Application>();
-
-  for (const page of pages) {
-    for (const name of page.technical_data.applications ?? []) {
-      const slug = slugify(name);
-      const entry =
-        map.get(slug) ??
-        ({
-          slug,
-          name,
-          pages: [],
-          products: [],
-          methodologies: [],
-          area: isLifeSciences(page) ? "life-sciences" : "diagnostico",
-        } satisfies Application);
-      entry.pages.push(page);
-      for (const product of productsOfPage(page)) {
-        if (!entry.products.includes(product)) entry.products.push(product);
-      }
-      for (const method of page.technical_data.methodologies ?? []) {
-        if (!entry.methodologies.includes(method)) entry.methodologies.push(method);
-      }
-      map.set(slug, entry);
-    }
-  }
-
-  return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-}
-
-export const applications = buildApplications();
-export const getApplication = (slug: string) => applications.find((a) => a.slug === slug);
-
-/* ------------------------------------------------------------------ */
 /* Documentação técnica                                                */
 /* ------------------------------------------------------------------ */
 
@@ -335,89 +281,33 @@ export const documents: DocumentEntry[] = products.flatMap((product) =>
 export const documentTypes = Array.from(new Set(documents.map((d) => d.type))).sort();
 
 /* ------------------------------------------------------------------ */
-/* Busca client-side                                                   */
+/* Linhas de produtos                                                  */
 /* ------------------------------------------------------------------ */
 
-export type SearchResult = {
-  kind: "Produto" | "Categoria" | "Aplicação" | "Documento";
-  title: string;
-  meta: string;
-  path: string;
-  trail: string;
-};
-
-const searchIndex: (SearchResult & { haystack: string })[] = [
-  ...products.map((product) => {
-    const path = `/produto/${productSlug(product)}`;
-    return {
-      kind: "Produto" as const,
-      title: product.name,
-      meta: product.technical_data.sku ?? product.family,
-      path,
-      trail: product.category,
-      haystack: [
-        product.name,
-        product.family,
-        product.category,
-        product.technical_data.sku,
-        product.public_content.short_description,
-        ...(product.technical_data.methodology ?? []),
-        ...product.documents.flatMap((doc) => [doc.title, doc.type]),
-      ]
-        .join(" ")
-        .toLowerCase(),
-    };
-  }),
-  ...pages.map((page) => ({
-    kind: "Categoria" as const,
-    title: page.public_content.title,
-    meta: page.page_type.replace(/_/g, " "),
-    path: pagePath(page),
-    trail: pageTrail(page)
-      .map((p) => p.title)
-      .join(" › "),
-    haystack: [
-      page.title,
-      page.public_content.title,
-      page.public_content.subtitle,
-      page.public_content.short_description,
-      ...(page.technical_data.applications ?? []),
-      ...(page.technical_data.product_types ?? []),
-    ]
-      .join(" ")
-      .toLowerCase(),
-  })),
-  ...applications.map((app) => ({
-    kind: "Aplicação" as const,
-    title: app.name,
-    meta: `${app.products.length} produto(s) relacionados`,
-    path: `/aplicacoes/${app.slug}`,
-    trail: app.area === "diagnostico" ? "Diagnóstico & Imuno-hematologia" : "Pesquisa & Life Sciences",
-    haystack: [app.name, ...app.methodologies].join(" ").toLowerCase(),
-  })),
-  ...documents.map((doc) => ({
-    kind: "Documento" as const,
-    title: doc.title,
-    meta: doc.type,
-    path: `/produto/${productSlug(doc.product)}`,
-    trail: doc.product.name,
-    haystack: [doc.title, doc.type, doc.filename, doc.product.name, doc.sku ?? ""]
-      .join(" ")
-      .toLowerCase(),
-  })),
-];
-
-export function search(query: string, limit = 12): SearchResult[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return [];
-  return searchIndex
-    .filter((entry) => terms.every((term) => entry.haystack.includes(term)))
-    .slice(0, limit)
-    .map(({ haystack: _haystack, ...rest }) => rest);
+export function lineProducts(line: ProductLine): Product[] {
+  const seen = new Set<string>();
+  const list: Product[] = [];
+  for (const slug of line.sourcePages) {
+    const page = pageBySlug.get(slug);
+    if (!page) continue;
+    for (const product of productsOfPage(page)) {
+      if (seen.has(product.id)) continue;
+      seen.add(product.id);
+      list.push(product);
+    }
+  }
+  return list;
 }
 
-/* ------------------------------------------------------------------ */
-/* Nota de transparência editorial (texto do próprio JSON)              */
-/* ------------------------------------------------------------------ */
+export const getLine = (slug: string) => productLines.find((line) => line.slug === slug);
+export const lineForLegacySlug = (slug: string) =>
+  productLines.find((line) => line.legacySlugs.includes(slug));
 
-export const validationNote = project.validation_note;
+/** Linhas em que o produto aparece (um mesmo cadastro pode estar em mais de uma). */
+export const linesOfProduct = (product: Product) =>
+  productLines.filter((line) => lineProducts(line).some((p) => p.id === product.id));
+
+/** Lote declarado no título do diagrama ("Diagrama de hemácias — lote 121126"). */
+export function documentLot(doc: ProductDoc): string | undefined {
+  return /lote\s+([\w-]+)/i.exec(doc.title)?.[1];
+}

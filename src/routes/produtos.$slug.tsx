@@ -1,32 +1,36 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { getPage, isLifeSciences } from "@/lib/content";
-import { CategoryPage, PageNotFound } from "@/components/page/CategoryPage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { getLine, lineForLegacySlug } from "@/lib/content";
+import { LinePage, PageNotFound } from "@/components/page/CategoryPage";
 
 export const Route = createFileRoute("/produtos/$slug")({
-  head: ({ params }) => {
-    const page = getPage(params.slug);
-    if (!page) {
-      return { meta: [{ title: "Categoria não encontrada — ImunoScan" }, { name: "robots", content: "noindex" }] };
+  beforeLoad: ({ params }) => {
+    const legacy = lineForLegacySlug(params.slug);
+    if (legacy) {
+      throw redirect({ to: "/produtos/$slug", params: { slug: legacy.slug }, statusCode: 301 });
     }
-    const title = `${page.public_content.title} — ImunoScan`;
-    const description =
-      page.public_content.short_description ?? page.public_content.subtitle ?? page.title;
+  },
+  head: ({ params }) => {
+    const line = getLine(params.slug);
+    if (!line) {
+      return { meta: [{ title: "Página não encontrada — ImunoScan" }, { name: "robots", content: "noindex" }] };
+    }
+    const title = `${line.title} — ImunoScan`;
     return {
       meta: [
         { title },
-        { name: "description", content: description },
+        { name: "description", content: line.description },
         { property: "og:title", content: title },
-        { property: "og:description", content: description },
+        { property: "og:description", content: line.description },
       ],
+      links: [{ rel: "canonical", href: `https://imunoscan.netlify.app/produtos/${line.slug}` }],
     };
   },
-  component: CategoryRoute,
+  component: LineRoute,
 });
 
-function CategoryRoute() {
+function LineRoute() {
   const { slug } = Route.useParams();
-  const page = getPage(slug);
-
-  if (!page || isLifeSciences(page)) return <PageNotFound label="Categoria" />;
-  return <CategoryPage page={page} />;
+  const line = getLine(slug);
+  if (!line) return <PageNotFound label="Linha de produtos" />;
+  return <LinePage line={line} />;
 }

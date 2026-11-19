@@ -13,13 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AImunoscanRouteImport } from './routes/a-imunoscan'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as CotacaoRouteImport } from './routes/cotacao'
+import { Route as CronogramaHemaciasTesteRouteImport } from './routes/cronograma-hemacias-teste'
 import { Route as DiagnosticoImunoHematologiaRouteImport } from './routes/diagnostico-imuno-hematologia'
 import { Route as DocumentacaoRouteImport } from './routes/documentacao'
 import { Route as LinksRouteImport } from './routes/links'
-import { Route as AplicacoesIndexRouteImport } from './routes/aplicacoes.index'
-import { Route as AplicacoesSlugRouteImport } from './routes/aplicacoes.$slug'
-import { Route as LifeSciencesIndexRouteImport } from './routes/life-sciences.index'
-import { Route as LifeSciencesSlugRouteImport } from './routes/life-sciences.$slug'
 import { Route as ProdutoSlugRouteImport } from './routes/produto.$slug'
 import { Route as ProdutosIndexRouteImport } from './routes/produtos.index'
 import { Route as ProdutosSlugRouteImport } from './routes/produtos.$slug'
@@ -44,6 +41,11 @@ const CotacaoRoute = CotacaoRouteImport.update({
   path: '/cotacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CronogramaHemaciasTesteRoute = CronogramaHemaciasTesteRouteImport.update({
+  id: '/cronograma-hemacias-teste',
+  path: '/cronograma-hemacias-teste',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiagnosticoImunoHematologiaRoute =
   DiagnosticoImunoHematologiaRouteImport.update({
     id: '/diagnostico-imuno-hematologia',
@@ -58,26 +60,6 @@ const DocumentacaoRoute = DocumentacaoRouteImport.update({
 const LinksRoute = LinksRouteImport.update({
   id: '/links',
   path: '/links',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AplicacoesIndexRoute = AplicacoesIndexRouteImport.update({
-  id: '/aplicacoes/',
-  path: '/aplicacoes/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AplicacoesSlugRoute = AplicacoesSlugRouteImport.update({
-  id: '/aplicacoes/$slug',
-  path: '/aplicacoes/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LifeSciencesIndexRoute = LifeSciencesIndexRouteImport.update({
-  id: '/life-sciences/',
-  path: '/life-sciences/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LifeSciencesSlugRoute = LifeSciencesSlugRouteImport.update({
-  id: '/life-sciences/$slug',
-  path: '/life-sciences/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProdutoSlugRoute = ProdutoSlugRouteImport.update({
@@ -101,15 +83,12 @@ export interface FileRoutesByFullPath {
   '/a-imunoscan': typeof AImunoscanRoute
   '/contato': typeof ContatoRoute
   '/cotacao': typeof CotacaoRoute
+  '/cronograma-hemacias-teste': typeof CronogramaHemaciasTesteRoute
   '/diagnostico-imuno-hematologia': typeof DiagnosticoImunoHematologiaRoute
   '/documentacao': typeof DocumentacaoRoute
   '/links': typeof LinksRoute
-  '/aplicacoes/$slug': typeof AplicacoesSlugRoute
-  '/life-sciences/$slug': typeof LifeSciencesSlugRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/produtos/$slug': typeof ProdutosSlugRoute
-  '/aplicacoes/': typeof AplicacoesIndexRoute
-  '/life-sciences/': typeof LifeSciencesIndexRoute
   '/produtos/': typeof ProdutosIndexRoute
 }
 export interface FileRoutesByTo {
@@ -117,15 +96,12 @@ export interface FileRoutesByTo {
   '/a-imunoscan': typeof AImunoscanRoute
   '/contato': typeof ContatoRoute
   '/cotacao': typeof CotacaoRoute
+  '/cronograma-hemacias-teste': typeof CronogramaHemaciasTesteRoute
   '/diagnostico-imuno-hematologia': typeof DiagnosticoImunoHematologiaRoute
   '/documentacao': typeof DocumentacaoRoute
   '/links': typeof LinksRoute
-  '/aplicacoes/$slug': typeof AplicacoesSlugRoute
-  '/life-sciences/$slug': typeof LifeSciencesSlugRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/produtos/$slug': typeof ProdutosSlugRoute
-  '/aplicacoes': typeof AplicacoesIndexRoute
-  '/life-sciences': typeof LifeSciencesIndexRoute
   '/produtos': typeof ProdutosIndexRoute
 }
 export interface FileRoutesById {
@@ -134,15 +110,12 @@ export interface FileRoutesById {
   '/a-imunoscan': typeof AImunoscanRoute
   '/contato': typeof ContatoRoute
   '/cotacao': typeof CotacaoRoute
+  '/cronograma-hemacias-teste': typeof CronogramaHemaciasTesteRoute
   '/diagnostico-imuno-hematologia': typeof DiagnosticoImunoHematologiaRoute
   '/documentacao': typeof DocumentacaoRoute
   '/links': typeof LinksRoute
-  '/aplicacoes/$slug': typeof AplicacoesSlugRoute
-  '/life-sciences/$slug': typeof LifeSciencesSlugRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/produtos/$slug': typeof ProdutosSlugRoute
-  '/aplicacoes/': typeof AplicacoesIndexRoute
-  '/life-sciences/': typeof LifeSciencesIndexRoute
   '/produtos/': typeof ProdutosIndexRoute
 }
 export interface FileRouteTypes {
@@ -152,15 +125,12 @@ export interface FileRouteTypes {
     | '/a-imunoscan'
     | '/contato'
     | '/cotacao'
+    | '/cronograma-hemacias-teste'
     | '/diagnostico-imuno-hematologia'
     | '/documentacao'
     | '/links'
-    | '/aplicacoes/$slug'
-    | '/life-sciences/$slug'
     | '/produto/$slug'
     | '/produtos/$slug'
-    | '/aplicacoes/'
-    | '/life-sciences/'
     | '/produtos/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -168,15 +138,12 @@ export interface FileRouteTypes {
     | '/a-imunoscan'
     | '/contato'
     | '/cotacao'
+    | '/cronograma-hemacias-teste'
     | '/diagnostico-imuno-hematologia'
     | '/documentacao'
     | '/links'
-    | '/aplicacoes/$slug'
-    | '/life-sciences/$slug'
     | '/produto/$slug'
     | '/produtos/$slug'
-    | '/aplicacoes'
-    | '/life-sciences'
     | '/produtos'
   id:
     | '__root__'
@@ -184,15 +151,12 @@ export interface FileRouteTypes {
     | '/a-imunoscan'
     | '/contato'
     | '/cotacao'
+    | '/cronograma-hemacias-teste'
     | '/diagnostico-imuno-hematologia'
     | '/documentacao'
     | '/links'
-    | '/aplicacoes/$slug'
-    | '/life-sciences/$slug'
     | '/produto/$slug'
     | '/produtos/$slug'
-    | '/aplicacoes/'
-    | '/life-sciences/'
     | '/produtos/'
   fileRoutesById: FileRoutesById
 }
@@ -201,15 +165,12 @@ export interface RootRouteChildren {
   AImunoscanRoute: typeof AImunoscanRoute
   ContatoRoute: typeof ContatoRoute
   CotacaoRoute: typeof CotacaoRoute
+  CronogramaHemaciasTesteRoute: typeof CronogramaHemaciasTesteRoute
   DiagnosticoImunoHematologiaRoute: typeof DiagnosticoImunoHematologiaRoute
   DocumentacaoRoute: typeof DocumentacaoRoute
   LinksRoute: typeof LinksRoute
-  AplicacoesSlugRoute: typeof AplicacoesSlugRoute
-  LifeSciencesSlugRoute: typeof LifeSciencesSlugRoute
   ProdutoSlugRoute: typeof ProdutoSlugRoute
   ProdutosSlugRoute: typeof ProdutosSlugRoute
-  AplicacoesIndexRoute: typeof AplicacoesIndexRoute
-  LifeSciencesIndexRoute: typeof LifeSciencesIndexRoute
   ProdutosIndexRoute: typeof ProdutosIndexRoute
 }
 
@@ -243,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CotacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cronograma-hemacias-teste': {
+      id: '/cronograma-hemacias-teste'
+      path: '/cronograma-hemacias-teste'
+      fullPath: '/cronograma-hemacias-teste'
+      preLoaderRoute: typeof CronogramaHemaciasTesteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diagnostico-imuno-hematologia': {
       id: '/diagnostico-imuno-hematologia'
       path: '/diagnostico-imuno-hematologia'
@@ -262,34 +230,6 @@ declare module '@tanstack/react-router' {
       path: '/links'
       fullPath: '/links'
       preLoaderRoute: typeof LinksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/aplicacoes/': {
-      id: '/aplicacoes/'
-      path: '/aplicacoes'
-      fullPath: '/aplicacoes/'
-      preLoaderRoute: typeof AplicacoesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/aplicacoes/$slug': {
-      id: '/aplicacoes/$slug'
-      path: '/aplicacoes/$slug'
-      fullPath: '/aplicacoes/$slug'
-      preLoaderRoute: typeof AplicacoesSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/life-sciences/': {
-      id: '/life-sciences/'
-      path: '/life-sciences'
-      fullPath: '/life-sciences/'
-      preLoaderRoute: typeof LifeSciencesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/life-sciences/$slug': {
-      id: '/life-sciences/$slug'
-      path: '/life-sciences/$slug'
-      fullPath: '/life-sciences/$slug'
-      preLoaderRoute: typeof LifeSciencesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/produto/$slug': {
@@ -321,15 +261,12 @@ const rootRouteChildren: RootRouteChildren = {
   AImunoscanRoute: AImunoscanRoute,
   ContatoRoute: ContatoRoute,
   CotacaoRoute: CotacaoRoute,
+  CronogramaHemaciasTesteRoute: CronogramaHemaciasTesteRoute,
   DiagnosticoImunoHematologiaRoute: DiagnosticoImunoHematologiaRoute,
   DocumentacaoRoute: DocumentacaoRoute,
   LinksRoute: LinksRoute,
-  AplicacoesSlugRoute: AplicacoesSlugRoute,
-  LifeSciencesSlugRoute: LifeSciencesSlugRoute,
   ProdutoSlugRoute: ProdutoSlugRoute,
   ProdutosSlugRoute: ProdutosSlugRoute,
-  AplicacoesIndexRoute: AplicacoesIndexRoute,
-  LifeSciencesIndexRoute: LifeSciencesIndexRoute,
   ProdutosIndexRoute: ProdutosIndexRoute,
 }
 export const routeTree = rootRouteImport

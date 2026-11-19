@@ -1,18 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { diagnosticHub } from "@/lib/content";
-import { CategoryPage } from "@/components/page/CategoryPage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-const TITLE = `${diagnosticHub.public_content.title} — ImunoScan`;
-const DESCRIPTION = diagnosticHub.public_content.short_description ?? "";
-
+/** Antigo hub de diagnóstico: o catálogo agora vive em /produtos. */
 export const Route = createFileRoute("/diagnostico-imuno-hematologia")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-    ],
-  }),
-  component: () => <CategoryPage page={diagnosticHub} />,
+  beforeLoad: () => {
+    throw redirect({ to: "/produtos", statusCode: 301 });
+  },
 });

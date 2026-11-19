@@ -1,16 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   getProduct,
-  pagePath,
-  pageTrail,
-  primaryPageOfProduct,
+  linesOfProduct,
   productSlug,
   project,
   relatedProducts,
 } from "@/lib/content";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ArrowRight, ButtonLink } from "@/components/ui/brand-button";
-import { QuoteBand, SectionHeading } from "@/components/page/Blocks";
+import { SectionHeading } from "@/components/page/Blocks";
 import { PageNotFound } from "@/components/page/CategoryPage";
 import { DocumentList, TechnicalData } from "@/components/products/TechnicalData";
 import { ProductGrid } from "@/components/products/Cards";
@@ -24,7 +22,11 @@ export const Route = createFileRoute("/produto/$slug")({
       return { meta: [{ title: "Produto não encontrado — ImunoScan" }, { name: "robots", content: "noindex" }] };
     }
     const title = `${product.name} — ImunoScan`;
-    const description = product.public_content.short_description;
+    const description =
+      product.public_content.short_description ||
+      [product.name, product.technical_data.sku && `código ${product.technical_data.sku}`, product.technical_data.presentation]
+        .filter(Boolean)
+        .join(" · ");
     return {
       meta: [
         { title },
@@ -41,7 +43,7 @@ export const Route = createFileRoute("/produto/$slug")({
             "@context": "https://schema.org",
             "@type": "Product",
             name: product.name,
-            description: product.public_content.short_description,
+            description,
             sku: product.technical_data.sku,
             category: product.category,
             brand: { "@type": "Brand", name: product.family },
@@ -60,8 +62,7 @@ function ProductRoute() {
 
   if (!product) return <PageNotFound label="Ficha de produto" />;
 
-  const page = primaryPageOfProduct(product);
-  const trail = page ? pageTrail(page) : [];
+  const line = linesOfProduct(product)[0];
   const related = relatedProducts(product);
 
   return (
@@ -80,7 +81,7 @@ function ProductRoute() {
             items={[
               { label: "Início", to: "/" },
               { label: "Produtos", to: "/produtos" },
-              ...trail.map((item) => ({ label: item.title, to: pagePath(item) })),
+              ...(line ? [{ label: line.name, to: `/produtos/${line.slug}` }] : []),
               { label: product.name },
             ]}
           />
@@ -103,22 +104,21 @@ function ProductRoute() {
                 </Reveal>
               )}
 
-              <Reveal delay={150} className="mt-7">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-600">
-                  Aplicações
-                </h2>
-                <div className="mt-3">
-                  <RbcList items={product.public_content.applications} />
-                </div>
-              </Reveal>
+              {product.public_content.applications.length > 0 && (
+                <Reveal delay={150} className="mt-7">
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-600">
+                    Aplicações
+                  </h2>
+                  <div className="mt-3">
+                    <RbcList items={product.public_content.applications} />
+                  </div>
+                </Reveal>
+              )}
 
               <Reveal delay={200} className="mt-9 flex flex-wrap gap-3">
                 <ButtonLink to="/cotacao" size="lg">
                   Solicitar cotação deste item
                   <ArrowRight />
-                </ButtonLink>
-                <ButtonLink to="/contato" size="lg" variant="secondary">
-                  Consultar assessoria técnica
                 </ButtonLink>
               </Reveal>
             </div>
@@ -149,17 +149,13 @@ function ProductRoute() {
       </section>
 
       <section className="section-y">
-        <div className="shell grid gap-12 lg:grid-cols-[1fr_0.85fr] lg:gap-16">
+        <div className={`shell grid gap-12 lg:gap-16 ${product.public_content.description ? "lg:grid-cols-[1fr_0.85fr]" : ""}`}>
           {product.public_content.description ? (
             <div>
               <SectionHeading eyebrow="Descrição técnica" title="Sobre o reagente" />
               <p className="prose-tech measure mt-6 text-sm">{product.public_content.description}</p>
             </div>
-          ) : (
-            <div>
-              <SectionHeading eyebrow="Ficha do produto" title={product.name} />
-            </div>
-          )}
+          ) : null}
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-600">
               Dados técnicos
@@ -185,7 +181,7 @@ function ProductRoute() {
       {related.length > 0 && (
         <section className="section-y">
           <div className="shell">
-            <SectionHeading eyebrow="Relacionados" title="Produtos da mesma linha ou categoria" />
+            <SectionHeading eyebrow="Relacionados" title="Produtos da mesma linha" />
             <div className="mt-8">
               <ProductGrid products={related} />
             </div>
@@ -193,11 +189,6 @@ function ProductRoute() {
         </section>
       )}
 
-
-      <QuoteBand
-        title={`Cotação — ${product.name}`}
-        description={`Informe a apresentação desejada (${product.technical_data.presentation ?? "conforme disponibilidade"}) e o volume estimado.`}
-      />
     </>
   );
 }

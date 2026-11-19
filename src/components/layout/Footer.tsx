@@ -1,13 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Erythrocyte } from "@/components/brand/Erythrocyte";
 import { LogoMark } from "@/components/brand/LogoMark";
-import { AppLink } from "@/components/ui/AppLink";
-import {
-  diagnosticCategories,
-  lifeSciencesCategories,
-  pagePath,
-  project,
-} from "@/lib/content";
+import { project } from "@/lib/content";
+import { productLines } from "@/data/product-lines";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -29,33 +24,33 @@ export function Footer() {
               <LogoMark height={30} entry={false} interactive={false} />
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed">{project.legal_entity}</p>
-            <p className="mt-2 max-w-xs text-xs leading-relaxed text-white/55">{project.target_audience}</p>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/75">
+              Atendimento ao cliente:{" "}
+              <a href="tel:+553134881871" className="font-semibold text-white hover:underline">
+                (31) 3488-1871
+              </a>
+            </p>
           </div>
 
-          <FooterColumn title="Diagnóstico">
-            {diagnosticCategories.map((page) => (
-              <FooterLink key={page.id} to={pagePath(page)}>
-                {page.title}
+          <FooterColumn title="Linhas de produtos">
+            {productLines.map((line) => (
+              <FooterLink key={line.slug} to={`/produtos/${line.slug}`}>
+                {line.name}
               </FooterLink>
             ))}
-          </FooterColumn>
-
-          <FooterColumn title="Life Sciences">
-            {lifeSciencesCategories.slice(0, 6).map((page) => (
-              <FooterLink key={page.id} to={pagePath(page)}>
-                {page.title}
-              </FooterLink>
-            ))}
-            <FooterLink to="/life-sciences">Ver todas as categorias</FooterLink>
           </FooterColumn>
 
           <FooterColumn title="Institucional">
+            <FooterLink to="/">Home</FooterLink>
+            <FooterLink to="/a-imunoscan">Quem somos</FooterLink>
+            <FooterLink to="/documentacao">Informações técnicas</FooterLink>
             <FooterLink to="/produtos">Produtos</FooterLink>
-            <FooterLink to="/aplicacoes">Aplicações</FooterLink>
-            <FooterLink to="/documentacao">Documentação técnica</FooterLink>
-            <FooterLink to="/a-imunoscan">A ImunoScan</FooterLink>
-            <FooterLink to="/cotacao">Solicitar cotação</FooterLink>
+            <FooterLink to="/links">Links</FooterLink>
+          </FooterColumn>
+
+          <FooterColumn title="Atendimento">
             <FooterLink to="/contato">Contato</FooterLink>
+            <FooterLink to="/cotacao">Solicitar cotação</FooterLink>
           </FooterColumn>
         </div>
 
@@ -79,25 +74,14 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 }
 
 function FooterLink({ to, children }: { to: string; children: React.ReactNode }) {
-  const isStatic = ["/produtos", "/aplicacoes", "/documentacao", "/a-imunoscan", "/cotacao", "/contato", "/life-sciences"].includes(to);
-
   return (
     <li>
-      {isStatic ? (
-        <Link
-          to={to as "/produtos"}
-          className="text-sm text-white/75 transition-colors duration-[var(--duration-fast)] hover:text-white"
-        >
-          {children}
-        </Link>
-      ) : (
-        <AppLink
-          to={to}
-          className="text-sm text-white/75 transition-colors duration-[var(--duration-fast)] hover:text-white"
-        >
-          {children}
-        </AppLink>
-      )}
+      <Link
+        to={to as never}
+        className="text-sm text-white/75 transition-colors duration-[var(--duration-fast)] hover:text-white"
+      >
+        {children}
+      </Link>
     </li>
   );
 }

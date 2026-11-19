@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { methodologies, products } from "@/lib/content";
+import { products } from "@/lib/content";
 import { PageHero } from "@/components/page/PageHero";
 import { EvidenceNote } from "@/components/page/Blocks";
 import { Button, ArrowRight } from "@/components/ui/brand-button";
-import { Field, TextArea, TextField } from "@/components/ui/Field";
+import { TextArea, TextField } from "@/components/ui/Field";
 import { Erythrocyte } from "@/components/brand/Erythrocyte";
 import { Reveal } from "@/components/motion/Reveal";
 
 const TITLE = "Solicitar cotação — ImunoScan";
 const DESCRIPTION =
-  "Envie a relação de reagentes, a metodologia utilizada e o volume estimado para receber cotação técnica da ImunoScan.";
+  "Envie a relação de reagentes e o volume estimado para receber cotação técnica da ImunoScan.";
 
 export const Route = createFileRoute("/cotacao")({
   head: () => ({
@@ -31,7 +31,6 @@ function Quote() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
-  const [methodology, setMethodology] = useState("");
   const [items, setItems] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
 
@@ -56,18 +55,20 @@ function Quote() {
               <div className="rounded-2xl border bg-surface p-8">
                 <div className="flex items-center gap-3">
                   <Erythrocyte size={34} />
-                  <h2 className="text-xl font-semibold text-ink-950">Solicitação registrada</h2>
+                  <h2 className="text-xl font-semibold text-ink-950">Envio online ainda não ativado</h2>
                 </div>
                 <p className="prose-tech mt-4 text-sm">
-                  Os dados foram validados no navegador. Este ambiente é uma prova de conceito sem
-                  envio real: a integração com o canal comercial da ImunoScan será conectada em etapa
-                  posterior.
+                  O envio pelo site ainda não está ativo e os dados não foram transmitidos. Para concluir,
+                  entre em contato pelo telefone{" "}
+                  <a href="tel:+553134881871" className="font-semibold text-blue-700 hover:underline">
+                    (31) 3488-1871
+                  </a>
+                  .
                 </p>
                 <ul className="mt-6 space-y-1.5 text-sm text-ink-800">
                   <li>Instituição: {institution || "—"}</li>
-                  <li>Contato: {contact || "—"}</li>
+                  <li>Responsável: {contact || "—"}</li>
                   <li>Itens selecionados: {items.length}</li>
-                  <li>Metodologia: {methodology || "não informada"}</li>
                 </ul>
                 <Button variant="secondary" className="mt-8" onClick={() => setSent(false)}>
                   Revisar solicitação
@@ -93,27 +94,10 @@ function Quote() {
                     onChange={setInstitution}
                     placeholder="Hemocentro, hospital, laboratório ou centro de pesquisa"
                   />
-                  <TextField label="Responsável técnico" required value={contact} onChange={setContact} />
+                  <TextField label="Responsável" required value={contact} onChange={setContact} />
                   <TextField label="E-mail" type="email" required value={email} onChange={setEmail} />
                   <TextField label="Telefone" value={phone} onChange={setPhone} />
                   <TextField label="Cidade / UF" value={city} onChange={setCity} />
-                  <Field label="Metodologia praticada">
-                    {({ className, id }) => (
-                      <select
-                        id={id}
-                        value={methodology}
-                        onChange={(event) => setMethodology(event.target.value)}
-                        className={`${className} h-11`}
-                      >
-                        <option value="">Selecione</option>
-                        {methodologies.map((item) => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </Field>
                 </div>
               </fieldset>
 
@@ -164,14 +148,6 @@ function Quote() {
           )}
 
           <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-xl border bg-surface p-6">
-              <h2 className="text-sm font-semibold text-ink-950">Como funciona</h2>
-              <ol className="mt-4 space-y-3 text-sm text-ink-800">
-                <li>1. Identificação da instituição e do responsável técnico.</li>
-                <li>2. Seleção dos itens e da metodologia praticada na bancada.</li>
-                <li>3. Retorno da assessoria técnica com condições comerciais.</li>
-              </ol>
-            </div>
             <EvidenceNote>
               Preços, prazos e condições comerciais serão informados pela equipe da ImunoScan após o
               recebimento da solicitação.

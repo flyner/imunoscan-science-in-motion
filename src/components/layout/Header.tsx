@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 import { ButtonLink } from "@/components/ui/brand-button";
-import { SearchDialog } from "@/components/search/SearchDialog";
 
 const NAV = [
   { label: "Home", to: "/" },
@@ -15,7 +14,6 @@ const NAV = [
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -25,16 +23,6 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setSearchOpen(true);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
 
   return (
     <>
@@ -58,8 +46,8 @@ export function Header() {
             </svg>
             <span>
               Atendimento ao cliente:{" "}
-              <a href="tel:+553133265892" className="font-semibold hover:underline">
-                31 3326 5892
+              <a href="tel:+553134881871" className="font-semibold hover:underline">
+                (31) 3488-1871
               </a>
             </span>
           </p>
@@ -91,17 +79,6 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="press grid size-10 place-items-center rounded-lg border text-ink-800 hover:border-blue-600 hover:text-blue-700"
-              aria-label="Abrir busca técnica"
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
-                <path d="m10.5 10.5 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-            </button>
 
             <ButtonLink to="/cotacao" className="max-md:hidden">
               Solicitar cotação
@@ -154,7 +131,6 @@ export function Header() {
         )}
       </header>
 
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

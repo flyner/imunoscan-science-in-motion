@@ -1,20 +1,55 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageHero } from "@/components/page/PageHero";
+
+const TITLE = "Links — ImunoScan";
+const DESCRIPTION =
+  "Revistas científicas, legislação brasileira e instituições de referência em medicina transfusional e imuno-hematologia.";
+
+/** Recursos externos aprovados pelo cliente. */
+const GROUPS = [
+  {
+    title: "Revistas científicas e publicações",
+    links: [
+      { name: "Vox Sanguinis", url: "https://onlinelibrary.wiley.com/journal/14230410" },
+      { name: "Transfusion", url: "https://onlinelibrary.wiley.com/journal/15372995" },
+      { name: "Hematology, Transfusion and Cell Therapy", url: "https://www.htct.com.br/" },
+      { name: "Transfusion Medicine", url: "https://onlinelibrary.wiley.com/journal/13653148" },
+      {
+        name: "Resolving the daratumumab interference with blood compatibility testing",
+        url: "https://onlinelibrary.wiley.com/doi/10.1111/trf.13069",
+      },
+    ],
+  },
+  {
+    title: "Legislação e Regulamentação Brasileira",
+    links: [
+      {
+        name: "Portaria de Consolidação GM/MS nº 5/2017",
+        url: "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-pessoa-com-deficiencia/legislacao/portaria-de-consolidacao-no-05-de-28-de-setembro-de-2017.pdf/view",
+      },
+      {
+        name: "Portaria GM/MS nº 11.685/2026",
+        url: "https://www.in.gov.br/web/dou/-/portaria-gm/ms-n-11.685-de-2-de-julho-de-2026-716746858",
+      },
+    ],
+  },
+  {
+    title: "Instituições",
+    links: [
+      { name: "ISBT", url: "https://www.isbtweb.org/" },
+      { name: "AABB", url: "https://www.aabb.org/" },
+      { name: "ABHH", url: "https://www.abhhoficial.com.br/" },
+    ],
+  },
+];
 
 export const Route = createFileRoute("/links")({
   head: () => ({
     meta: [
-      { title: "Links | ImunoScan" },
-      {
-        name: "description",
-        content:
-          "Acesso rápido às principais seções do site ImunoScan: produtos, aplicações, informações técnicas, cotação e contato.",
-      },
-      { property: "og:title", content: "Links | ImunoScan" },
-      {
-        property: "og:description",
-        content:
-          "Acesso rápido às principais seções do site ImunoScan: produtos, aplicações, informações técnicas, cotação e contato.",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -22,76 +57,43 @@ export const Route = createFileRoute("/links")({
   component: LinksPage,
 });
 
-const LINKS = [
-  {
-    to: "/produtos",
-    title: "Produtos",
-    description: "Catálogo completo de reagentes e soluções para diagnóstico.",
-  },
-  {
-    to: "/diagnostico-imuno-hematologia",
-    title: "Diagnóstico & Imuno-hematologia",
-    description: "Linha dedicada a imuno-hematologia e bancos de sangue.",
-  },
-  {
-    to: "/life-sciences",
-    title: "Life Sciences",
-    description: "Soluções para pesquisa e laboratórios de ciências da vida.",
-  },
-  {
-    to: "/aplicacoes",
-    title: "Aplicações",
-    description: "Aplicações por área de uso e metodologia.",
-  },
-  {
-    to: "/documentacao",
-    title: "Informações técnicas",
-    description: "Documentação técnica, instruções de uso e materiais de apoio.",
-  },
-  {
-    to: "/a-imunoscan",
-    title: "Quem somos",
-    description: "Conheça a ImunoScan, sua história e atuação.",
-  },
-  {
-    to: "/cotacao",
-    title: "Solicitar cotação",
-    description: "Solicite uma cotação de produtos com nossa equipe comercial.",
-  },
-  {
-    to: "/contato",
-    title: "Contato",
-    description: "Fale com a ImunoScan pelos nossos canais de atendimento.",
-  },
-] as const;
-
 function LinksPage() {
   return (
-    <main id="conteudo" className="shell py-12 md:py-16">
-      <header className="max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink-950 md:text-4xl">
-          Links
-        </h1>
-        <p className="mt-3 text-ink-600">
-          Acesso rápido às principais seções do site.
-        </p>
-      </header>
-
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {LINKS.map((link) => (
-          <li key={link.to}>
-            <Link
-              to={link.to}
-              className="group block h-full rounded-xl border border-[var(--border-subtle)] bg-white p-5 transition-[border-color,box-shadow] duration-[var(--duration-ui)] hover:border-blue-600 hover:shadow-[var(--shadow-sm)]"
-            >
-              <h2 className="font-semibold text-ink-950 transition-colors duration-[var(--duration-fast)] group-hover:text-blue-700">
-                {link.title}
-              </h2>
-              <p className="mt-1.5 text-sm text-ink-600">{link.description}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <PageHero
+        eyebrow="Links"
+        title="Links de referência"
+        subtitle={DESCRIPTION}
+        crumbs={[{ label: "Início", to: "/" }, { label: "Links" }]}
+        tone="blue"
+      />
+      <section className="section-y">
+        <div className="shell grid gap-10 lg:grid-cols-3">
+          {GROUPS.map((group) => (
+            <div key={group.title}>
+              <h2 className="text-lg font-semibold text-ink-950">{group.title}</h2>
+              <ul className="mt-4 divide-y border-y">
+                {group.links.map((link) => (
+                  <li key={link.url}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-start justify-between gap-4 py-3.5 text-sm font-medium text-ink-800 transition-colors duration-[var(--duration-fast)] hover:text-blue-700"
+                    >
+                      <span>{link.name}</span>
+                      <span aria-hidden="true" className="mt-0.5 text-ink-600 group-hover:text-blue-700">
+                        ↗
+                      </span>
+                      <span className="sr-only"> (abre em nova aba)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

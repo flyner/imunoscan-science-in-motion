@@ -9,13 +9,13 @@ import { Erythrocyte } from "@/components/brand/Erythrocyte";
 
 const TITLE = "Contato e assessoria técnica — ImunoScan";
 const DESCRIPTION =
-  "Fale com a assessoria técnica da ImunoScan sobre reagentes de imuno-hematologia, metodologias e insumos de pesquisa.";
+  
+  "Nossa equipe técnica está à disposição para oferecer suporte e esclarecer dúvidas sobre nossos reagentes, suas aplicações, metodologias e procedimentos imuno-hematológicos.";
 
 const SUBJECTS = [
   "Dúvida técnica sobre reagente",
   "Metodologia e padronização de bancada",
   "Documentação e instruções de uso",
-  "Pesquisa & Life Sciences",
   "Outro assunto",
 ];
 
@@ -56,11 +56,15 @@ function Contact() {
               <div className="rounded-2xl border bg-surface p-8">
                 <div className="flex items-center gap-3">
                   <Erythrocyte size={32} tone="blue" />
-                  <h2 className="text-xl font-semibold text-ink-950">Mensagem registrada</h2>
+                  <h2 className="text-xl font-semibold text-ink-950">Envio online ainda não ativado</h2>
                 </div>
                 <p className="prose-tech mt-4 text-sm">
-                  Nesta prova de conceito a mensagem é validada no navegador, sem envio. O canal de
-                  atendimento oficial será conectado quando informado pela ImunoScan.
+                  O envio pelo site ainda não está ativo e os dados não foram transmitidos. Para concluir,
+                  entre em contato pelo telefone{" "}
+                  <a href="tel:+553134881871" className="font-semibold text-blue-700 hover:underline">
+                    (31) 3488-1871
+                  </a>
+                  .
                 </p>
                 <Button variant="secondary" className="mt-8" onClick={() => setSent(false)}>
                   Escrever outra mensagem
@@ -107,13 +111,17 @@ function Contact() {
           <aside className="space-y-6">
             <div className="rounded-xl border bg-surface p-6">
               <h2 className="text-sm font-semibold text-ink-950">{project.legal_entity}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink-600">{project.target_audience}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                Atendimento ao cliente:{" "}
+                <a href="tel:+553134881871" className="font-semibold text-blue-700 hover:underline">
+                  (31) 3488-1871
+                </a>
+              </p>
             </div>
             <div className="rounded-xl border bg-card p-6">
               <h2 className="text-sm font-semibold text-ink-950">Precisa de preços?</h2>
               <p className="mt-2 text-sm text-ink-600">
-                Solicitações comerciais seguem pelo fluxo de cotação, com seleção de itens e
-                metodologia.
+                Solicitações comerciais seguem pelo fluxo de cotação, com seleção de itens.
               </p>
               <ButtonLink to="/cotacao" variant="secondary" className="mt-5">
                 Ir para cotação

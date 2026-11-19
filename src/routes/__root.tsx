@@ -82,11 +82,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ImunoScan — Diagnóstico, Imuno-hematologia e Life Sciences" },
+      { title: "ImunoScan — Reagentes para imuno-hematologia" },
       {
         name: "description",
         content:
-          "Reagentes para imuno-hematologia transfusional e insumos para pesquisa em ciências da vida. Scan Diagnóstica Ltda.",
+          "Reagentes para fenotipagem eritrocitária e pesquisa e identificação de anticorpos irregulares. Scan Diagnóstica Ltda.",
       },
       { name: "author", content: "Scan Diagnóstica Ltda" },
       { property: "og:site_name", content: "ImunoScan" },
