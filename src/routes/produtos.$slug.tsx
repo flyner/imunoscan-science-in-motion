@@ -21,6 +21,8 @@ export const Route = createFileRoute("/produtos/$slug")({
         { name: "description", content: line.description },
         { property: "og:title", content: title },
         { property: "og:description", content: line.description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
       ],
       links: [{ rel: "canonical", href: `https://imunoscan.netlify.app/produtos/${line.slug}` }],
     };

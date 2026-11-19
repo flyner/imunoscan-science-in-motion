@@ -19,6 +19,8 @@ export const Route = createFileRoute("/cotacao")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Quote,
@@ -144,6 +146,7 @@ function Quote() {
                 Enviar solicitação
                 <ArrowRight />
               </Button>
+              <p className="text-sm text-ink-600">Envio online ainda não ativado. Para solicitar cotação, ligue (31) 3488-1871. Os dados preenchidos não serão transmitidos.</p>
             </form>
           )}
 

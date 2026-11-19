@@ -26,6 +26,8 @@ export const Route = createFileRoute("/contato")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Contact,
@@ -105,6 +107,7 @@ function Contact() {
                 Enviar mensagem
                 <ArrowRight />
               </Button>
+              <p className="text-sm text-ink-600">Envio online ainda não ativado. Para atendimento, ligue (31) 3488-1871. Os dados preenchidos não serão transmitidos.</p>
             </form>
           )}
 
