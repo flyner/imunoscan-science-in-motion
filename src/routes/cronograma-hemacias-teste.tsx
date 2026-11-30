@@ -2,6 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHero } from "@/components/page/PageHero";
 import { ArrowRight, Button } from "@/components/ui/brand-button";
+import { FormStatus, useFormSubmission } from "@/components/ui/FormStatus";
+import type { FieldRule } from "@/lib/forms";
+
+const SCHEDULE_RULES: Record<string, FieldRule> = {
+  name: { label: "Nome do solicitante", required: true, max: 120 },
+  institution: { label: "Instituição", required: true, max: 160 },
+  email: { label: "E-mail", required: true, type: "email", max: 160 },
+  phone: { label: "Telefone", required: true, type: "phone", max: 20 },
+  notes: { label: "Observações", max: 2000 },
+};
 import { TextArea, TextField } from "@/components/ui/Field";
 
 const TITLE = "Solicitar cronograma de hemácias-teste — ImunoScan";
@@ -24,7 +34,7 @@ export const Route = createFileRoute("/cronograma-hemacias-teste")({
 });
 
 function SchedulePage() {
-  const [submitted, setSubmitted] = useState(false);
+  const { phase, errors, submit, clearError } = useFormSubmission("cronograma-hemacias-teste", SCHEDULE_RULES);
   const [name, setName] = useState("");
   const [institution, setInstitution] = useState("");
   const [email, setEmail] = useState("");
@@ -47,43 +57,35 @@ function SchedulePage() {
 
       <section className="section-y">
         <div className="shell max-w-3xl">
-          {submitted ? (
-            <div role="status" className="rounded-2xl border bg-surface p-8">
-              <h2 className="text-xl font-semibold text-ink-950">Envio online ainda não ativado</h2>
-              <p className="prose-tech mt-4 text-sm">
-                O envio desta solicitação pelo site ainda não está ativo e os dados não foram
-                transmitidos. Para solicitar o cronograma, entre em contato pelo telefone{" "}
-                <a href="tel:+553134881871" className="font-semibold text-blue-700 hover:underline">
-                  (31) 3488-1871
-                </a>
-                .
-              </p>
-              <Button variant="secondary" className="mt-8" onClick={() => setSubmitted(false)}>
-                Voltar ao formulário
-              </Button>
-            </div>
-          ) : (
-            <form
+          <form
+              noValidate
               className="space-y-5"
-              onSubmit={(event) => {
+              onSubmit={async (event) => {
                 event.preventDefault();
-                setSubmitted(true);
+                const ok = await submit({ name, institution, email, phone, notes });
+                if (ok) {
+                  setName("");
+                  setInstitution("");
+                  setEmail("");
+                  setPhone("");
+                  setNotes("");
+                }
               }}
             >
               <div className="grid gap-5 sm:grid-cols-2">
-                <TextField label="Nome do solicitante" required value={name} onChange={setName} />
-                <TextField label="Instituição" required value={institution} onChange={setInstitution} />
-                <TextField label="E-mail" type="email" required value={email} onChange={setEmail} />
-                <TextField label="Telefone" type="tel" required value={phone} onChange={setPhone} />
+                <TextField label="Nome do solicitante" required maxLength={120} error={errors["name"]} value={name} onChange={(v) => { setName(v); clearError("name"); }} />
+                <TextField label="Instituição" required maxLength={160} error={errors["institution"]} value={institution} onChange={(v) => { setInstitution(v); clearError("institution"); }} />
+                <TextField label="E-mail" type="email" required maxLength={160} error={errors["email"]} value={email} onChange={(v) => { setEmail(v); clearError("email"); }} />
+                <TextField label="Telefone" type="tel" required maxLength={20} error={errors["phone"]} value={phone} onChange={(v) => { setPhone(v); clearError("phone"); }} />
               </div>
-              <TextArea label="Observações (opcional)" value={notes} onChange={setNotes} rows={5} />
-              <Button type="submit" size="lg">
-                Enviar solicitação de cronograma
+              <TextArea label="Observações (opcional)" maxLength={2000} error={errors["notes"]} value={notes} onChange={(v) => { setNotes(v); clearError("notes"); }} rows={5} />
+              <FormStatus phase={phase} />
+              <Button type="submit" size="lg" disabled={phase === "submitting"} aria-busy={phase === "submitting"}>
+                {phase === "submitting" ? "Enviando…" : "Enviar solicitação de cronograma"}
                 <ArrowRight />
               </Button>
               <p className="text-sm text-ink-600">Envio online ainda não ativado. Para solicitar o cronograma, ligue (31) 3488-1871. Os dados preenchidos não serão transmitidos.</p>
             </form>
-          )}
         </div>
       </section>
     </>

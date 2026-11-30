@@ -10,6 +10,8 @@ export type ProductLine = {
   /** Título da página da linha. */
   title: string;
   description: string;
+  /** Texto complementar exibido abaixo da introdução, quando houver. */
+  complement?: string;
   /** Páginas de catálogo cujos produtos compõem a linha, na ordem. */
   sourcePages: string[];
   /** Slugs antigos que redirecionam para esta linha. */
@@ -32,6 +34,8 @@ export const productLines: ProductLine[] = [
     title: "Hemácias-teste",
     description:
       "Suspensões padronizadas de hemácias humanas, fenotipadas para aplicação na prova reversa do sistema ABO, na pesquisa de anticorpos irregulares (PAI) e na identificação de anticorpos irregulares (IAI).",
+    complement:
+      "Painéis celulares desenvolvidos nas concentrações de 0,8% (para aglutinação em colunas) e 3% (para tubos e microplacas), formulados em solução preservante para máxima conservação antigênica.",
     sourcePages: ["hemacias-teste"],
     legacySlugs: ["prova-reversa-abo", "pesquisa-identificacao-anticorpos"],
   },

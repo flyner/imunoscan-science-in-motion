@@ -32,6 +32,7 @@ export function LinePage({ line }: { line: ProductLine }) {
 
       <section className="section-y-sm">
         <div className="shell">
+          {line.complement && <p className="prose-tech mb-10 max-w-3xl text-base">{line.complement}</p>}
           <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-600">
             Reagentes da linha ({items.length})
           </h2>

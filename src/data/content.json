@@ -476,7 +476,7 @@
       "public_content": {
         "title": "Hemácias-Teste Reagentes para Rotina Transfusional",
         "subtitle": "Suspensões padronizadas de eritrócitos humanos fenotipados para prova reversa ABO, triagem (PAI) e identificação (IAI) de anticorpos.",
-        "short_description": "Painéis celulares desenvolvidos nas concentrações de 0,8% (para gel-centrifugação) e 3% (para tubos e microplacas), formulados em solução preservante para máxima conservação antigênica.",
+        "short_description": "Painéis celulares desenvolvidos nas concentrações de 0,8% (para aglutinação em colunas) e 3% (para tubos e microplacas), formulados em solução preservante para máxima conservação antigênica.",
         "introduction": "As hemácias-teste são reagentes biológicos compostos por suspensões de glóbulos vermelhos humanos de doadores rigorosamente fenotipados. Constituem a ferramenta analítica fundamental para detectar anticorpos circulantes no soro ou plasma de doadores e receptores de sangue.",
         "sections": [
           {

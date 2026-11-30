@@ -5,8 +5,17 @@ import { PageHero } from "@/components/page/PageHero";
 import { EvidenceNote } from "@/components/page/Blocks";
 import { Button, ArrowRight } from "@/components/ui/brand-button";
 import { TextArea, TextField } from "@/components/ui/Field";
-import { Erythrocyte } from "@/components/brand/Erythrocyte";
-import { Reveal } from "@/components/motion/Reveal";
+import { FormStatus, useFormSubmission } from "@/components/ui/FormStatus";
+import type { FieldRule } from "@/lib/forms";
+
+const QUOTE_RULES: Record<string, FieldRule> = {
+  institution: { label: "Instituição", required: true, max: 160 },
+  contact: { label: "Responsável", required: true, max: 120 },
+  email: { label: "E-mail", required: true, type: "email", max: 160 },
+  phone: { label: "Telefone", type: "phone", max: 20 },
+  city: { label: "Cidade / UF", max: 120 },
+  notes: { label: "Volume estimado e observações", max: 4000 },
+};
 
 const TITLE = "Solicitar cotação — ImunoScan";
 const DESCRIPTION =
@@ -27,7 +36,7 @@ export const Route = createFileRoute("/cotacao")({
 });
 
 function Quote() {
-  const [sent, setSent] = useState(false);
+  const { phase, errors, submit, clearError } = useFormSubmission("cotacao", QUOTE_RULES);
   const [institution, setInstitution] = useState("");
   const [contact, setContact] = useState("");
   const [email, setEmail] = useState("");
@@ -52,38 +61,24 @@ function Quote() {
 
       <section className="section-y">
         <div className="shell grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          {sent ? (
-            <Reveal>
-              <div className="rounded-2xl border bg-surface p-8">
-                <div className="flex items-center gap-3">
-                  <Erythrocyte size={34} />
-                  <h2 className="text-xl font-semibold text-ink-950">Envio online ainda não ativado</h2>
-                </div>
-                <p className="prose-tech mt-4 text-sm">
-                  O envio pelo site ainda não está ativo e os dados não foram transmitidos. Para concluir,
-                  entre em contato pelo telefone{" "}
-                  <a href="tel:+553134881871" className="font-semibold text-blue-700 hover:underline">
-                    (31) 3488-1871
-                  </a>
-                  .
-                </p>
-                <ul className="mt-6 space-y-1.5 text-sm text-ink-800">
-                  <li>Instituição: {institution || "—"}</li>
-                  <li>Responsável: {contact || "—"}</li>
-                  <li>Itens selecionados: {items.length}</li>
-                </ul>
-                <Button variant="secondary" className="mt-8" onClick={() => setSent(false)}>
-                  Revisar solicitação
-                </Button>
-              </div>
-            </Reveal>
-          ) : (
-            <form
+          <form
+              noValidate
               className="space-y-9"
-              onSubmit={(event) => {
+              onSubmit={async (event) => {
                 event.preventDefault();
-                setSent(true);
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                const selected = products
+                  .filter((product) => items.includes(product.id))
+                  .map((product) => ({ id: product.id, name: product.name, sku: product.technical_data.sku ?? null }));
+                const ok = await submit({ institution, contact, email, phone, city, notes }, { items: selected });
+                if (ok) {
+                  setInstitution("");
+                  setContact("");
+                  setEmail("");
+                  setPhone("");
+                  setCity("");
+                  setItems([]);
+                  setNotes("");
+                }
               }}
             >
               <fieldset className="space-y-5">
@@ -92,14 +87,16 @@ function Quote() {
                   <TextField
                     label="Instituição"
                     required
+                    maxLength={160}
+                    error={errors["institution"]}
                     value={institution}
-                    onChange={setInstitution}
+                    onChange={(v) => { setInstitution(v); clearError("institution"); }}
                     placeholder="Hemocentro, hospital, laboratório ou centro de pesquisa"
                   />
-                  <TextField label="Responsável" required value={contact} onChange={setContact} />
-                  <TextField label="E-mail" type="email" required value={email} onChange={setEmail} />
-                  <TextField label="Telefone" value={phone} onChange={setPhone} />
-                  <TextField label="Cidade / UF" value={city} onChange={setCity} />
+                  <TextField label="Responsável" required maxLength={120} error={errors["contact"]} value={contact} onChange={(v) => { setContact(v); clearError("contact"); }} />
+                  <TextField label="E-mail" type="email" required maxLength={160} error={errors["email"]} value={email} onChange={(v) => { setEmail(v); clearError("email"); }} />
+                  <TextField label="Telefone" type="tel" maxLength={20} error={errors["phone"]} value={phone} onChange={(v) => { setPhone(v); clearError("phone"); }} />
+                  <TextField label="Cidade / UF" maxLength={120} error={errors["city"]} value={city} onChange={(v) => { setCity(v); clearError("city"); }} />
                 </div>
               </fieldset>
 
@@ -136,19 +133,21 @@ function Quote() {
                 <legend className="text-sm font-semibold text-ink-950">3. Detalhes</legend>
                 <TextArea
                   label="Volume estimado e observações"
+                  maxLength={4000}
+                  error={errors["notes"]}
                   value={notes}
-                  onChange={setNotes}
+                  onChange={(v) => { setNotes(v); clearError("notes"); }}
                   hint="Informe quantidades por apresentação, periodicidade de consumo e exigências de entrega."
                 />
               </fieldset>
 
-              <Button type="submit" size="lg">
-                Enviar solicitação
+              <FormStatus phase={phase} />
+              <Button type="submit" size="lg" disabled={phase === "submitting"} aria-busy={phase === "submitting"}>
+                {phase === "submitting" ? "Enviando…" : "Enviar solicitação"}
                 <ArrowRight />
               </Button>
               <p className="text-sm text-ink-600">Envio online ainda não ativado. Para solicitar cotação, ligue (31) 3488-1871. Os dados preenchidos não serão transmitidos.</p>
             </form>
-          )}
 
           <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
             <EvidenceNote>

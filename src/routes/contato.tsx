@@ -4,8 +4,16 @@ import { project } from "@/lib/content";
 import { PageHero } from "@/components/page/PageHero";
 import { ArrowRight, Button, ButtonLink } from "@/components/ui/brand-button";
 import { Field, TextArea, TextField } from "@/components/ui/Field";
-import { Reveal } from "@/components/motion/Reveal";
-import { Erythrocyte } from "@/components/brand/Erythrocyte";
+import { FormStatus, useFormSubmission } from "@/components/ui/FormStatus";
+import type { FieldRule } from "@/lib/forms";
+
+const CONTACT_RULES: Record<string, FieldRule> = {
+  name: { label: "Nome", required: true, max: 120 },
+  institution: { label: "Instituição", max: 160 },
+  email: { label: "E-mail", required: true, type: "email", max: 160 },
+  subject: { label: "Assunto", required: true, max: 120 },
+  message: { label: "Mensagem", required: true, max: 4000 },
+};
 
 const TITLE = "Contato e assessoria técnica — ImunoScan";
 const DESCRIPTION =
@@ -34,11 +42,11 @@ export const Route = createFileRoute("/contato")({
 });
 
 function Contact() {
-  const [sent, setSent] = useState(false);
+  const { phase, errors, submit, clearError } = useFormSubmission("contato", CONTACT_RULES);
   const [name, setName] = useState("");
   const [institution, setInstitution] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState(SUBJECTS[0]);
+  const [subject, setSubject] = useState<string>(SUBJECTS[0] ?? "");
   const [message, setMessage] = useState("");
 
   return (
@@ -53,63 +61,49 @@ function Contact() {
 
       <section className="section-y">
         <div className="shell grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          {sent ? (
-            <Reveal>
-              <div className="rounded-2xl border bg-surface p-8">
-                <div className="flex items-center gap-3">
-                  <Erythrocyte size={32} tone="blue" />
-                  <h2 className="text-xl font-semibold text-ink-950">Envio online ainda não ativado</h2>
-                </div>
-                <p className="prose-tech mt-4 text-sm">
-                  O envio pelo site ainda não está ativo e os dados não foram transmitidos. Para concluir,
-                  entre em contato pelo telefone{" "}
-                  <a href="tel:+553134881871" className="font-semibold text-blue-700 hover:underline">
-                    (31) 3488-1871
-                  </a>
-                  .
-                </p>
-                <Button variant="secondary" className="mt-8" onClick={() => setSent(false)}>
-                  Escrever outra mensagem
-                </Button>
-              </div>
-            </Reveal>
-          ) : (
-            <form
-              className="space-y-5"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setSent(true);
-              }}
-            >
-              <div className="grid gap-5 sm:grid-cols-2">
-                <TextField label="Nome" required value={name} onChange={setName} />
-                <TextField label="Instituição" value={institution} onChange={setInstitution} />
-                <TextField label="E-mail" type="email" required value={email} onChange={setEmail} />
-                <Field label="Assunto">
-                  {({ className, id }) => (
-                    <select
-                      id={id}
-                      value={subject}
-                      onChange={(event) => setSubject(event.target.value)}
-                      className={`${className} h-11`}
-                    >
-                      {SUBJECTS.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-              </div>
-              <TextArea label="Mensagem" required value={message} onChange={setMessage} rows={6} />
-              <Button type="submit" size="lg">
-                Enviar mensagem
-                <ArrowRight />
-              </Button>
-              <p className="text-sm text-ink-600">Envio online ainda não ativado. Para atendimento, ligue (31) 3488-1871. Os dados preenchidos não serão transmitidos.</p>
-            </form>
-          )}
+          <form
+            noValidate
+            className="space-y-5"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              const ok = await submit({ name, institution, email, subject, message });
+              if (ok) {
+                setName("");
+                setInstitution("");
+                setEmail("");
+                setMessage("");
+              }
+            }}
+          >
+            <div className="grid gap-5 sm:grid-cols-2">
+              <TextField label="Nome" required maxLength={120} error={errors["name"]} value={name} onChange={(v) => { setName(v); clearError("name"); }} />
+              <TextField label="Instituição" maxLength={160} error={errors["institution"]} value={institution} onChange={(v) => { setInstitution(v); clearError("institution"); }} />
+              <TextField label="E-mail" type="email" required maxLength={160} error={errors["email"]} value={email} onChange={(v) => { setEmail(v); clearError("email"); }} />
+              <Field label="Assunto">
+                {({ className, id }) => (
+                  <select
+                    id={id}
+                    value={subject}
+                    onChange={(event) => setSubject(event.target.value)}
+                    className={`${className} h-11`}
+                  >
+                    {SUBJECTS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            </div>
+            <TextArea label="Mensagem" required maxLength={4000} error={errors["message"]} value={message} onChange={(v) => { setMessage(v); clearError("message"); }} rows={6} />
+            <FormStatus phase={phase} />
+            <Button type="submit" size="lg" disabled={phase === "submitting"} aria-busy={phase === "submitting"}>
+              {phase === "submitting" ? "Enviando…" : "Enviar mensagem"}
+              <ArrowRight />
+            </Button>
+            <p className="text-sm text-ink-600">Envio online ainda não ativado. Para atendimento, ligue (31) 3488-1871. Os dados preenchidos não serão transmitidos.</p>
+          </form>
 
           <aside className="space-y-6">
             <div className="rounded-xl border bg-surface p-6">
